@@ -9,6 +9,7 @@
     <name>claudicator</name>
     <vendor email="friedrich@fornever.me">Friedrich von Never</vendor>
 
+    <!-- The localizable version is in the resource bundle. -->
     <description><![CDATA[
         <p>Shows the remaining Claude usage limits (5-hour and weekly) in the IDE status bar.</p>
         <p>Requires the <a href="https://code.claude.com/">Claude Code</a> CLI.</p>
@@ -20,4 +21,14 @@
         <module name="intellij.libraries.jackson3"/>
         <module name="intellij.libraries.jackson3.databind"/>
     </dependencies>
+
+    <resource-bundle>messages.ClaudicatorBundle</resource-bundle>
+
+    <extensions defaultExtensionNs="com.intellij">
+        <applicationConfigurable parentId="tools"
+                                 id="me.fornever.claudicator.settings"
+                                 key="settings.title"
+                                 bundle="messages.ClaudicatorBundle"
+                                 instance="me.fornever.claudicator.ClaudicatorConfigurable"/>
+    </extensions>
 </idea-plugin>
