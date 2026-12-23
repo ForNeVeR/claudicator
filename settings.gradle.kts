@@ -1,16 +1,7 @@
-rootProject.name = "Riderclaudicator"
-include(":protocol")
+/*
+ * SPDX-FileCopyrightText: 2026 Friedrich von Never <friedrich@fornever.me>
+ *
+ * SPDX-License-Identifier: MIT
+ */
 
-pluginManagement {
-    repositories {
-        gradlePluginPortal()
-        mavenCentral()
-    }
-    resolutionStrategy {
-        eachPlugin {
-            if (requested.id.id == "com.jetbrains.rdgen") {
-                useModule("com.jetbrains.rd:rd-gen:${requested.version}")
-            }
-        }
-    }
-}
+rootProject.name = "claudicator"

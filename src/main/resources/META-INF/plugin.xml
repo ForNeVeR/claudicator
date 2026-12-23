@@ -1,0 +1,18 @@
+<!--
+  ~ SPDX-FileCopyrightText: 2026 Friedrich von Never <friedrich@fornever.me>
+  ~
+  ~ SPDX-License-Identifier: MIT
+  -->
+
+<idea-plugin>
+    <id>me.fornever.claudicator</id>
+    <name>claudicator</name>
+    <vendor email="friedrich@fornever.me">Friedrich von Never</vendor>
+
+    <description><![CDATA[
+        <p>Shows the remaining Claude usage limits (5-hour and weekly) in the IDE status bar.</p>
+        <p>Requires the <a href="https://code.claude.com/">Claude Code</a> CLI.</p>
+    ]]></description>
+
+    <depends>com.intellij.modules.platform</depends>
+</idea-plugin>

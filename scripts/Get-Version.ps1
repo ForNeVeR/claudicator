@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Friedrich von Never <friedrich@fornever.me>
+#
+# SPDX-License-Identifier: MIT
+
 <#
     .SYNOPSIS
         The purpose of this script is to extract the version information from the compressed plugin artifact, and to
@@ -15,7 +19,7 @@ Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 
 $file = & "$PSScriptRoot/Get-Distribution.ps1" -DistributionsLocation $DistributionsLocation
-if (!($file.Name -match 'Riderclaudicator-(.*?)\.zip')) {
+if (!($file.Name -match 'claudicator-(.*?)\.zip')) {
     throw "File name `"$($file.Name)`" doesn't match the expected pattern"
 }
 
