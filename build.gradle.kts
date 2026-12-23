@@ -45,9 +45,6 @@ dependencies {
 
     testImplementation(libs.junit.jupiter.api)
     testImplementation(libs.kotlin.test)
-    testImplementation(libs.kotlinx.coroutines.test) {
-        isTransitive = false // the coroutines are provided by the platform
-    }
     testImplementation(libs.openTest4J)
     testRuntimeOnly(libs.junit.jupiter.engine)
     testRuntimeOnly(libs.junit.platform.launcher)

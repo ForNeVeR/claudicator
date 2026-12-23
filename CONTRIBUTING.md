@@ -43,8 +43,7 @@ Upgrade the IDE Version
 -----------------------
 Update the following versions in the `gradle/libs.versions.toml`:
 1. `intellij`;
-2. `kotlin` (see the comment there for the link to the corresponding documentation);
-3. `kotlinxCoroutines`: should be the same as in the target IntelliJ version.
+2. `kotlin` (see the comment there for the link to the corresponding documentation).
 
 If the minimal supported version has changed, then also update `sinceBuild` in the `build.gradle.kts`.
 

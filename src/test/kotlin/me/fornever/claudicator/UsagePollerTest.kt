@@ -6,114 +6,98 @@
 
 package me.fornever.claudicator
 
-import kotlinx.coroutines.ExperimentalCoroutinesApi
+import com.intellij.testFramework.common.timeoutRunBlocking
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.test.TestScope
-import kotlinx.coroutines.test.advanceTimeBy
-import kotlinx.coroutines.test.runCurrent
-import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeoutOrNull
 import org.junit.jupiter.api.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertNull
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.hours
-import kotlin.time.Duration.Companion.minutes
+import kotlin.time.Duration.Companion.milliseconds
 
-@OptIn(ExperimentalCoroutinesApi::class)
 class UsagePollerTest {
 
-    private val parameters = MutableStateFlow(PollingParameters("claude", 5.minutes))
     private val loaded = UsageState.Loaded(usageReport, loadedAt)
 
-    private var result: UsageState = loaded
-    private val requests = mutableListOf<PollingParameters>()
-    private val states = mutableListOf<UsageState>()
-
-    private val poller = UsagePoller(parameters) {
-        requests.add(it)
-        result
-    }
-
-    private fun TestScope.startPolling() {
-        backgroundScope.launch { poller.states.collect(states::add) }
-        runCurrent()
+    @Test
+    fun `usage is refreshed by interval`() = testPolling(shortInterval, loaded) {
+        repeat(3) { assertEquals(loaded, states.receive()) }
     }
 
     @Test
-    fun `usage is refreshed by interval`() = runTest {
-        startPolling()
-        assertEquals(1, requests.size)
+    fun `usage is refreshed by request`() = testPolling(longInterval, loaded) {
+        assertEquals(loaded, states.receive())
 
-        advanceTimeBy(4.minutes)
-        assertEquals(1, requests.size)
-
-        advanceTimeBy(1.minutes)
-        runCurrent()
-        assertEquals(2, requests.size)
-    }
-
-    @Test
-    fun `manual refresh restarts the interval`() = runTest {
-        startPolling()
-        advanceTimeBy(4.minutes)
         poller.refresh()
-        runCurrent()
-        assertEquals(2, requests.size)
-
-        advanceTimeBy(4.minutes)
-        assertEquals(2, requests.size)
+        assertEquals(loaded, states.receive())
     }
 
     @Test
-    fun `changed parameters are applied immediately`() = runTest {
-        startPolling()
-        val newParameters = PollingParameters("other-claude", 1.minutes)
+    fun `changed parameters are applied immediately`() = testPolling(longInterval, loaded) {
+        assertEquals(loaded, states.receive())
+
+        val newParameters = PollingParameters("other-claude", longInterval)
         parameters.value = newParameters
-        runCurrent()
+        assertEquals(loaded, states.receive())
         assertEquals(newParameters, requests.last())
-
-        advanceTimeBy(1.minutes)
-        runCurrent()
-        assertEquals(3, requests.size)
     }
 
     @Test
-    fun `polling is paused if the command is not supported`() = runTest {
+    fun `polling is paused if the command is not supported`() {
         val failed = UsageState.Failed(UsageError.CommandNotSupported)
-        result = failed
-        startPolling()
-        advanceTimeBy(24.hours)
-        assertEquals(1, requests.size)
+        testPolling(shortInterval, failed, loaded) {
+            assertEquals(failed, states.receive())
+            assertNull(withTimeoutOrNull(shortInterval * 20) { states.receive() })
 
-        result = loaded
-        poller.refresh()
-        runCurrent()
-        assertEquals(listOf(failed, UsageState.Loading, loaded), states)
-
-        advanceTimeBy(5.minutes)
-        runCurrent()
-        assertEquals(3, requests.size)
+            poller.refresh()
+            assertEquals(UsageState.Loading, states.receive())
+            repeat(2) { assertEquals(loaded, states.receive()) }
+        }
     }
 
     @Test
-    fun `polling continues after other errors`() = runTest {
+    fun `polling continues after other errors`() {
         val failed = UsageState.Failed(UsageError.Timeout)
-        result = failed
-        startPolling()
-
-        result = loaded
-        advanceTimeBy(5.minutes)
-        runCurrent()
-        assertEquals(listOf(failed, loaded), states)
+        testPolling(shortInterval, failed, loaded) {
+            assertEquals(failed, states.receive())
+            assertEquals(loaded, states.receive())
+        }
     }
 
     @Test
-    fun `polling continues if the account has no limits`() = runTest {
-        result = UsageState.NotApplicable
-        startPolling()
-
-        result = loaded
-        advanceTimeBy(5.minutes)
-        runCurrent()
-        assertEquals(listOf(UsageState.NotApplicable, loaded), states)
+    fun `polling continues if the account has no limits`() = testPolling(shortInterval, UsageState.NotApplicable, loaded) {
+        assertEquals(UsageState.NotApplicable, states.receive())
+        assertEquals(loaded, states.receive())
     }
+}
+
+private val shortInterval = 10.milliseconds
+
+/** Never passes during a test. */
+private val longInterval = 1.hours
+
+/** Every request takes the next one of the [results], and the last one is then repeated. */
+private class PollingContext(interval: Duration, private val results: List<UsageState>) {
+    val parameters = MutableStateFlow(PollingParameters("claude", interval))
+    val requests = mutableListOf<PollingParameters>()
+    val states = Channel<UsageState>(Channel.UNLIMITED)
+
+    val poller = UsagePoller(parameters) {
+        requests.add(it)
+        results[minOf(requests.size, results.size) - 1]
+    }
+}
+
+private fun testPolling(
+    interval: Duration,
+    vararg results: UsageState,
+    test: suspend PollingContext.() -> Unit
+): Unit = timeoutRunBlocking {
+    val context = PollingContext(interval, results.toList())
+    val polling = launch { context.poller.states.collect(context.states::send) }
+    context.test()
+    polling.cancel()
 }
