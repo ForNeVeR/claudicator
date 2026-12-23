@@ -15,4 +15,9 @@
     ]]></description>
 
     <depends>com.intellij.modules.platform</depends>
+
+    <dependencies>
+        <module name="intellij.libraries.jackson3"/>
+        <module name="intellij.libraries.jackson3.databind"/>
+    </dependencies>
 </idea-plugin>
