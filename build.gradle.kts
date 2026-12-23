@@ -63,6 +63,7 @@ kotlin {
         jvmTarget = JvmTarget.JVM_25
         // Do not generate calls to the deprecated default methods of the platform interfaces:
         jvmDefault = JvmDefaultMode.NO_COMPATIBILITY
+        allWarningsAsErrors = true
     }
 }
 
