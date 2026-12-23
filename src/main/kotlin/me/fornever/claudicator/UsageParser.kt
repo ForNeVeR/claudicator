@@ -17,11 +17,13 @@ private val mapper = JsonMapper()
 
 /** Parses the output of `claude -p "/usage" --output-format stream-json`: a set of JSON objects, one per line. */
 internal fun parseUsageOutput(output: String, loadedAt: Instant): UsageState {
-    val usageReport = output.lineSequence()
-        .mapNotNull(::parseJsonLine)
-        .map { it.path("usage_report") }
-        .lastOrNull { it.isObject }
-        ?: return UsageState.Failed(UsageError.CommandNotSupported)
+    val messages = output.lineSequence().mapNotNull(::parseJsonLine).toList()
+    val usageReport = messages.map { it.path("usage_report") }.lastOrNull { it.isObject }
+    if (usageReport == null) {
+        // For accounts without limits, the CLI executes the command but only prints the session cost.
+        val isExecuted = messages.any { it.path("local_command").asString("") == "usage" }
+        return if (isExecuted) UsageState.NotApplicable else UsageState.Failed(UsageError.CommandNotSupported)
+    }
 
     val limits = usageReport.path("rate_limits").path("limits").associateBy { it.path("kind").asString("") }
     val report = UsageReport(

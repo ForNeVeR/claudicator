@@ -105,4 +105,15 @@ class UsagePollerTest {
         runCurrent()
         assertEquals(listOf(failed, loaded), states)
     }
+
+    @Test
+    fun `polling continues if the account has no limits`() = runTest {
+        result = UsageState.NotApplicable
+        startPolling()
+
+        result = loaded
+        advanceTimeBy(5.minutes)
+        runCurrent()
+        assertEquals(listOf(UsageState.NotApplicable, loaded), states)
+    }
 }

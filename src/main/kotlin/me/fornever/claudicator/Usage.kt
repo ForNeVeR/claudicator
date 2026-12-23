@@ -28,6 +28,9 @@ internal sealed interface UsageState {
     data object Loading : UsageState
     data class Loaded(val report: UsageReport, val loadedAt: Instant) : UsageState
     data class Failed(val error: UsageError) : UsageState
+
+    /** The account has no usage limits (e.g., an API key is used), so there is nothing to show. */
+    data object NotApplicable : UsageState
 }
 
 internal sealed interface UsageError {
@@ -37,7 +40,7 @@ internal sealed interface UsageError {
     data object Timeout : UsageError
     data object UntrustedProject : UsageError
 
-    /** The CLI knows about the usage command but has not reported any limits (e.g., when used with an API key). */
+    /** The CLI has returned a usage report without any limits. */
     data object NoLimits : UsageError
 
     /**

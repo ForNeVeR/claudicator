@@ -54,9 +54,11 @@ internal class UsagePanel : JPanel(HorizontalLayout(6, SwingConstants.CENTER)) {
                 add(bars)
                 presentation.rightLabels.forEach { add(it.createLabel()) }
             }
+            is UsagePresentation.Hidden -> {}
         }
 
         state = presentation.state
+        isVisible = presentation !is UsagePresentation.Hidden
         revalidate()
         repaint()
     }

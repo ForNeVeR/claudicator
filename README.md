@@ -25,6 +25,8 @@ The percent text changes its color when there's 25% or less left, and then again
 
 The plugin runs `claude` in the project directory, so if your Claude configuration depends on the directory, then every project will show the limits of the corresponding account. The plugin does not run `claude` in projects that are not trusted.
 
+The widget is hidden if the account has no usage limits (e.g., if Claude uses an API key in the project directory).
+
 If the widget says **Cannot load usage**, hover over it to see the reason.
 
 ### Settings

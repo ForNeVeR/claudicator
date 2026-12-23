@@ -42,6 +42,15 @@ class UsageParserTest {
         assertEquals(expected, parseUsageOutput("", loadedAt))
     }
 
+    @Test
+    fun `account without limits is not an error`() {
+        val output = """
+            {"type":"assistant","local_command_run":{"command":"usage","args":""}}
+            {"type":"result","is_error":false,"result":"Estimated cost: $0.0000","local_command":"usage"}
+        """.trimIndent()
+        assertEquals(UsageState.NotApplicable, parseUsageOutput(output, loadedAt))
+    }
+
     private fun report(limits: String) =
         """{"type":"assistant","usage_report":{"rate_limits":{"limits":[$limits]}}}"""
 }

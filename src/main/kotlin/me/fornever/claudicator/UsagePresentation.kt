@@ -49,6 +49,8 @@ internal sealed interface UsagePresentation {
         override val state: UsageState
     ) : UsagePresentation
 
+    data class Hidden(override val state: UsageState) : UsagePresentation
+
     data class Limit(
         val remainingPercent: Int,
         @Nls val text: String,
@@ -62,6 +64,8 @@ internal fun UsageState.toPresentation(settings: ClaudicatorSettingsState): Usag
 
     is UsageState.Failed ->
         UsagePresentation.Message(ClaudicatorBundle.message("widget.error"), isError = true, state = this)
+
+    UsageState.NotApplicable -> UsagePresentation.Hidden(state = this)
 
     is UsageState.Loaded -> {
         val session = report.session.toPresentation(settings.sessionPercentPrefix)
@@ -86,7 +90,7 @@ internal fun UsageState.toPresentation(settings: ClaudicatorSettingsState): Usag
  * Only uses the already loaded data, so it's safe to call this on every mouse movement.
  */
 internal fun UsageState.tooltip(now: Instant): List<List<@Nls String>> = when (this) {
-    UsageState.Loading -> emptyList()
+    UsageState.Loading, UsageState.NotApplicable -> emptyList()
     is UsageState.Failed -> listOf(listOf(error.message), listOf(ClaudicatorBundle.message("widget.tooltip.retry")))
     is UsageState.Loaded -> listOf(
         report.session.describe(ClaudicatorBundle.message("limit.session"), now),

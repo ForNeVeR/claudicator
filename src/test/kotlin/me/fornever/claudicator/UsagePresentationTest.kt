@@ -72,6 +72,11 @@ class UsagePresentationTest {
     }
 
     @Test
+    fun `nothing is shown for an account without limits`() {
+        assertIs<UsagePresentation.Hidden>(UsageState.NotApplicable.toPresentation(settings))
+    }
+
+    @Test
     fun `missing limit is shown as unknown`() {
         val state = UsageState.Loaded(usageReport.copy(session = null), loadedAt)
         val bars = assertIs<UsagePresentation.Bars>(state.toPresentation(settings))
