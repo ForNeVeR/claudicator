@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Friedrich von Never <friedrich@fornever.me>
+#
+# SPDX-License-Identifier: MIT
+
 <#
     .SYNOPSIS
         This script gets the distribution file available in the path passed to it.

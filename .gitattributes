@@ -1,3 +1,7 @@
+# SPDX-FileCopyrightText: 2026 Friedrich von Never <friedrich@fornever.me>
+#
+# SPDX-License-Identifier: MIT
+
 # Set the default behavior, in case people don't have core.autocrlf set.
 * text=auto
 
