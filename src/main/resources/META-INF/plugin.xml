@@ -30,5 +30,7 @@
                                  key="settings.title"
                                  bundle="messages.ClaudicatorBundle"
                                  instance="me.fornever.claudicator.ClaudicatorConfigurable"/>
+        <statusBarWidgetFactory id="me.fornever.claudicator.usage"
+                                implementation="me.fornever.claudicator.UsageWidgetFactory"/>
     </extensions>
 </idea-plugin>
