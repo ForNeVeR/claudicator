@@ -32,20 +32,12 @@ $ ./gradlew runIde
 
 Test
 ----
-To run the tests and verify the plugin compatibility with the latest stable IntelliJ IDEA, use the following shell command:
+To run the tests and verify the plugin compatibility with the supported IntelliJ IDEA versions (including the EAP ones), use the following shell command:
 ```console
 $ ./gradlew check
 ```
 
 The tests don't need Claude Code: they use mock output from `src/test/resources`.
-
-Upgrade the IDE Version
------------------------
-Update the following versions in the `gradle/libs.versions.toml`:
-1. `intellij`;
-2. `kotlin` (see the comment there for the link to the corresponding documentation).
-
-If the minimal supported version has changed, then also update `sinceBuild` in the `build.gradle.kts`.
 
 GitHub Actions
 --------------

@@ -40,6 +40,7 @@ Documentation
 -------------
 - [Changelog][docs.changelog]
 - [Contributor Guide][docs.contributing]
+- [Maintainer Guide][docs.maintaining]
 
 License
 -------
@@ -51,4 +52,5 @@ The license indication in the project's sources is compliant with the [REUSE spe
 [docs.changelog]: CHANGELOG.md
 [docs.contributing]: CONTRIBUTING.md
 [docs.license]: LICENSE.txt
+[docs.maintaining]: MAINTAINING.md
 [reuse.spec]: https://reuse.software/spec-3.3/

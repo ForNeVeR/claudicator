@@ -68,11 +68,6 @@ intellijPlatform {
     pluginConfiguration {
         version = providers.gradleProperty("pluginVersion")
 
-        ideaVersion {
-            sinceBuild = "263"
-            untilBuild = provider { null }
-        }
-
         val latestChangelog = try {
             changelog.getUnreleased()
         } catch (_: MissingVersionException) {
@@ -89,10 +84,13 @@ intellijPlatform {
     }
     pluginVerification {
         ides {
-            // The latest stable IDEA:
             select {
                 types = listOf(IntelliJPlatformType.IntellijIdea)
-                channels = listOf(ProductRelease.Channel.RELEASE)
+                channels = listOf(
+                    ProductRelease.Channel.RELEASE,
+                    ProductRelease.Channel.EAP
+                )
+                untilBuild = providers.gradleProperty("untilBuildForVerification")
             }
         }
         failureLevel.addAll(

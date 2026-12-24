@@ -20,6 +20,14 @@ let workflows = [
         defaultLinux
     ]
 
+    let mainTriggers = [
+        onPushTo "main"
+        onPushTo "renovate/**"
+        onPullRequestTo "main"
+        onSchedule "0 0 * * 6"
+        onWorkflowDispatch
+    ]
+
     let sourceJob name body = job name [
         step(
             name = "Check out the sources",
@@ -31,10 +39,7 @@ let workflows = [
     workflow "main" [
         header licenseHeader
         name "Main"
-        onPushTo "main"
-        onPullRequestTo "main"
-        onSchedule "0 0 * * 6"
-        onWorkflowDispatch
+        yield! mainTriggers
 
         sourceJob "build" [
             strategy(failFast = false, matrix = [
@@ -88,6 +93,51 @@ let workflows = [
             step(
                 name = "Verify workflows",
                 run = "dotnet fsi ./scripts/github-actions.fsx verify"
+            )
+        ]
+    ]
+
+    workflow "dependencies" [
+        header licenseHeader
+        name "Dependency Updater"
+        yield! mainTriggers
+
+        sourceJob "main" [
+            jobPermission(PermissionKind.Contents, AccessKind.Write)
+            jobPermission(PermissionKind.PullRequests, AccessKind.Write)
+            runsOn defaultLinux
+            jobTimeout 15
+
+            step(
+                id = "update",
+                name = "Update the dependency versions",
+                usesSpec = Auto "ForNeVeR/intellij-updater"
+            )
+
+            let whenNeedsAPr = "steps.update.outputs.has-changes == 'true' && (github.event_name == 'schedule' || github.event_name == 'workflow_dispatch')"
+
+            step(
+                condition = whenNeedsAPr,
+                id = "generate-token",
+                name = "Generate a token to make a PR",
+                usesSpec = Auto "actions/create-github-app-token",
+                options = Map.ofList [
+                    "app-id", "${{ secrets.IJ_UPDATER_APP_ID }}"
+                    "private-key", "${{ secrets.IJ_UPDATER_PRIVATE_KEY }}"
+                ]
+            )
+            step(
+                condition = whenNeedsAPr,
+                name = "Create a PR",
+                usesSpec = Auto "peter-evans/create-pull-request",
+                options = Map.ofList [
+                    "token", "${{ steps.generate-token.outputs.token }}"
+                    "branch", "${{ steps.update.outputs.branch-name }}"
+                    "author", "claudicator automation <friedrich@fornever.me>"
+                    "commit-message", "${{ steps.update.outputs.commit-message }}"
+                    "title", "${{ steps.update.outputs.pr-title }}"
+                    "body-path", "${{ steps.update.outputs.pr-body-path }}"
+                ]
             )
         ]
     ]

@@ -1,0 +1,42 @@
+{
+    "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+    "extends": [
+        "config:recommended"
+    ],
+    "automerge": true,
+    "automergeType": "branch",
+    "packageRules": [
+        {
+            "enabled": false,
+            "description": "Kotlin is managed by intellij-updater.",
+            "matchPackageNames": [
+                "/^org\\.jetbrains\\.kotlin[.:]/"
+            ]
+        }
+    ],
+    "customManagers": [
+        {
+            "description": "Update the F# script packages.",
+            "customType": "regex",
+            "managerFilePatterns": [
+                "scripts/github-actions.fsx"
+            ],
+            "matchStrings": [
+                "#r \"nuget: (?<depName>.+), (?<currentValue>\\S+)\""
+            ],
+            "datasourceTemplate": "nuget"
+        },
+        {
+            "description": "Update the GitHub Actions runners.",
+            "customType": "regex",
+            "managerFilePatterns": [
+                ".github/workflows/*.yml",
+                "scripts/github-actions.fsx"
+            ],
+            "matchStrings": [
+                "(?<depName>macos|ubuntu|windows)-(?<currentValue>[-\\w.\\d]+)"
+            ],
+            "datasourceTemplate": "github-runners"
+        }
+    ]
+}
