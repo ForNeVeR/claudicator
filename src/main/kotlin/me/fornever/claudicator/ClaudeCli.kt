@@ -61,7 +61,9 @@ private suspend fun Process.readUsage(): UsageState = coroutineScope {
     val output = async { inputStream.readUtf8() }
     val errorOutput = async { errorStream.readUtf8() }
     val exitCode = try {
-        outputStream.close()
+        withContext(Dispatchers.IO) {
+            outputStream.close()
+        }
         awaitExit()
     } finally {
         // On cancellation, this also closes the streams and thus lets the (non-interruptible) readers finish.
