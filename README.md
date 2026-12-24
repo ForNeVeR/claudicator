@@ -8,6 +8,8 @@ claudicator
 ===========
 claudicator is a plugin for IntelliJ-based IDEs that shows your remaining Claude usage limits in the status bar.
 
+![Screenshot][screenshot]
+
 Requirements
 ------------
 - Any IntelliJ-based IDE, version 2026.3 or later.
@@ -54,3 +56,4 @@ The license indication in the project's sources is compliant with the [REUSE spe
 [docs.license]: LICENSE.txt
 [docs.maintaining]: MAINTAINING.md
 [reuse.spec]: https://reuse.software/spec-3.3/
+[screenshot]: docs/screenshot.png
