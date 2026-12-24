@@ -99,13 +99,12 @@ internal fun UsageState.tooltip(now: Instant): List<List<@Nls String>> = when (t
     )
 }
 
-internal fun UsageState.tooltipHtml(now: Instant): @Nls String? {
+internal fun UsageState.tooltipDescription(now: Instant): HtmlChunk? {
     val paragraphs = tooltip(now).map { lines ->
         HtmlBuilder().appendWithSeparators(HtmlChunk.br(), lines.map(HtmlChunk::text)).toFragment()
     }
     if (paragraphs.isEmpty()) return null
-    val emptyLine = HtmlBuilder().br().br().toFragment()
-    return HtmlBuilder().appendWithSeparators(emptyLine, paragraphs).wrapWithHtmlBody().toString()
+    return HtmlBuilder().appendWithSeparators(HtmlChunk.p(), paragraphs).toFragment()
 }
 
 private fun UsageLimit?.toPresentation(@NlsSafe prefix: String): UsagePresentation.Limit {
@@ -120,20 +119,21 @@ private fun UsageLimit?.toPresentation(@NlsSafe prefix: String): UsagePresentati
 
 private fun UsageLimit?.describe(@Nls name: String, now: Instant): List<@Nls String> {
     if (this == null) return listOf(ClaudicatorBundle.message("widget.tooltip.not-reported", name))
-    return listOfNotNull(
-        ClaudicatorBundle.message("widget.tooltip.limit", name, formatPercent(remainingPercent)),
-        resetsAt?.let { describeResetTime(it, now) }
-    )
+    return listOf(ClaudicatorBundle.message("widget.tooltip.limit", name, formatPercent(remainingPercent))) +
+        resetsAt?.let { describeResetTime(it, now) }.orEmpty()
 }
 
-private fun describeResetTime(resetsAt: Instant, now: Instant): @Nls String {
-    val time = DateFormatUtil.formatDateTime(resetsAt.toEpochMilli())
+private fun describeResetTime(resetsAt: Instant, now: Instant): List<@Nls String> {
     val timeLeft = Duration.between(now, resetsAt)
-    return when {
-        timeLeft <= Duration.ZERO -> ClaudicatorBundle.message("widget.tooltip.reset-passed", time)
-        timeLeft < Duration.ofMinutes(1) -> ClaudicatorBundle.message("widget.tooltip.resets-soon", time)
-        else -> ClaudicatorBundle.message("widget.tooltip.resets-in", formatMinutes(timeLeft), time)
-    }
+    return listOf(
+        when {
+            timeLeft <= Duration.ZERO -> ClaudicatorBundle.message("widget.tooltip.reset-passed")
+            timeLeft < Duration.ofMinutes(1) -> ClaudicatorBundle.message("widget.tooltip.resets-soon")
+            else -> ClaudicatorBundle.message("widget.tooltip.resets-in", formatMinutes(timeLeft))
+        },
+        // On a separate line, since the tooltip width is limited.
+        ClaudicatorBundle.message("widget.tooltip.reset-time", DateFormatUtil.formatDateTime(resetsAt.toEpochMilli()))
+    )
 }
 
 private fun describeUpdateTime(loadedAt: Instant, now: Instant): @Nls String {

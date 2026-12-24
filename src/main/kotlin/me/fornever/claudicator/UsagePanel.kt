@@ -6,6 +6,8 @@
 
 package me.fornever.claudicator
 
+import com.intellij.ide.HelpTooltip
+import com.intellij.openapi.util.text.HtmlChunk
 import com.intellij.ui.components.JBLabel
 import com.intellij.ui.components.panels.HorizontalLayout
 import com.intellij.util.ui.JBDimension
@@ -14,12 +16,13 @@ import org.jetbrains.annotations.Nls
 import java.awt.Color
 import java.awt.Font
 import java.awt.GridLayout
+import java.awt.event.MouseAdapter
+import java.awt.event.MouseEvent
 import java.time.Instant
 import javax.accessibility.AccessibleContext
 import javax.swing.JPanel
 import javax.swing.JProgressBar
 import javax.swing.SwingConstants
-import javax.swing.ToolTipManager
 
 /** Two thin progress bars (one above another) with optional labels on the sides, or a message. */
 internal class UsagePanel : JPanel(HorizontalLayout(6, SwingConstants.CENTER)) {
@@ -34,9 +37,19 @@ internal class UsagePanel : JPanel(HorizontalLayout(6, SwingConstants.CENTER)) {
 
     private var state: UsageState = UsageState.Loading
 
+    private val tooltip = HelpTooltip().setTitle(HtmlChunk.text(ClaudicatorBundle.message("widget.tooltip.title")).bold())
+
     init {
         isOpaque = false
-        ToolTipManager.sharedInstance().registerComponent(this)
+
+        // The description contains the relative time, so it has to be updated before the tooltip is shown.
+        val tooltipUpdater = object : MouseAdapter() {
+            override fun mouseEntered(e: MouseEvent) = updateTooltip()
+            override fun mouseMoved(e: MouseEvent) = updateTooltip()
+        }
+        addMouseListener(tooltipUpdater)
+        addMouseMotionListener(tooltipUpdater)
+        tooltip.installOn(this)
     }
 
     fun show(presentation: UsagePresentation) {
@@ -58,13 +71,16 @@ internal class UsagePanel : JPanel(HorizontalLayout(6, SwingConstants.CENTER)) {
         }
 
         state = presentation.state
+        updateTooltip()
         isVisible = presentation !is UsagePresentation.Hidden
         revalidate()
         repaint()
     }
 
-    // Calculated on demand, since it contains the relative time.
-    override fun getToolTipText(): String? = state.tooltipHtml(Instant.now())
+    /** Only uses the already loaded data. */
+    private fun updateTooltip() {
+        tooltip.setDescription(state.tooltipDescription(Instant.now()))
+    }
 
     override fun getAccessibleContext(): AccessibleContext {
         if (accessibleContext == null) {

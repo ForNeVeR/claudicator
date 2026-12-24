@@ -12,6 +12,7 @@ import java.time.Instant
 import kotlin.test.assertContains
 import kotlin.test.assertEquals
 import kotlin.test.assertIs
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @TestApplication
@@ -68,7 +69,7 @@ class UsagePresentationTest {
         )
         assertEquals("Cannot load usage", message.text)
         assertEquals(true, message.isError)
-        assertContains(message.state.tooltipHtml(loadedAt)!!, "&lt;b&gt;Not logged in&lt;/b&gt;")
+        assertContains(message.state.tooltipDescription(loadedAt).toString(), "&lt;b&gt;Not logged in&lt;/b&gt;")
     }
 
     @Test
@@ -91,13 +92,25 @@ class UsagePresentationTest {
 
         val (session, week, footer) = state.tooltip(loadedAt.plusSeconds(180))
         assertEquals("5-hour limit: 87.75% remaining", session[0])
-        assertStartsWith("Resets in 4 hr, 11 min (", session[1])
+        assertEquals("Resets in 4 hr, 11 min", session[1])
+        assertStartsWith("at ", session[2])
         assertEquals("Weekly limit: 20% remaining", week[0])
-        assertStartsWith("Resets in 3 days, 7 hr (", week[1])
+        assertEquals("Resets in 3 days, 7 hr", week[1])
         assertEquals(listOf("Updated 3 min ago", "Click to refresh"), footer)
 
         assertEquals("Updated just now", state.tooltip(loadedAt).last().first())
-        assertStartsWith("Already reset (", state.tooltip(Instant.parse("2026-12-24T02:20:00Z")).first()[1])
+        assertEquals("Already reset", state.tooltip(Instant.parse("2026-12-24T02:20:00Z")).first()[1])
+    }
+
+    @Test
+    fun `tooltip description is split into paragraphs`() {
+        val state = UsageState.Loaded(UsageReport(session = null, week = null), loadedAt)
+        assertEquals(
+            "5-hour limit: not reported by Claude<p/>Weekly limit: not reported by Claude<p/>Updated just now<br/>Click to refresh",
+            state.tooltipDescription(loadedAt).toString()
+        )
+        assertNull(UsageState.Loading.tooltipDescription(loadedAt))
+        assertNull(UsageState.NotApplicable.tooltipDescription(loadedAt))
     }
 
     private fun assertStartsWith(prefix: String, actual: String) =

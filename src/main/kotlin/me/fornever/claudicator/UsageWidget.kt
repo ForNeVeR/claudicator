@@ -6,6 +6,7 @@
 
 package me.fornever.claudicator
 
+import com.intellij.ide.HelpTooltip
 import com.intellij.openapi.application.EDT
 import com.intellij.openapi.wm.CustomStatusBarWidget
 import com.intellij.ui.ClickListener
@@ -25,6 +26,7 @@ internal class UsageWidget(private val service: UsageService, scope: CoroutineSc
         UsagePanel().also {
             object : ClickListener() {
                 override fun onClick(event: MouseEvent, clickCount: Int): Boolean {
+                    HelpTooltip.hide(it) // it shows the old data
                     service.refresh()
                     return true
                 }
