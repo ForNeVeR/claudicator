@@ -64,3 +64,8 @@ jobs:
         body_path: ./release-notes.md
         files: build/distributions/claudicator-${{ steps.version.outputs.version }}.zip
         name: claudicator v${{ steps.version.outputs.version }}
+    - if: startsWith(github.ref, 'refs/tags/v')
+      name: Publish the plugin
+      run: ./gradlew publishPlugin
+      env:
+        PUBLISH_TOKEN: ${{ secrets.PUBLISH_TOKEN }}

@@ -4,8 +4,8 @@ SPDX-FileCopyrightText: 2026 Friedrich von Never <friedrich@fornever.me>
 SPDX-License-Identifier: MIT
 -->
 
-claudicator
-===========
+claudicator [![Download][badge.plugin]][marketplace.plugin]
+===========================================================
 claudicator is a plugin for IntelliJ-based IDEs that shows your remaining Claude usage limits in the status bar.
 
 ![Screenshot][screenshot]
@@ -50,10 +50,12 @@ The project is distributed under the terms of [the MIT license][docs.license].
 
 The license indication in the project's sources is compliant with the [REUSE specification v3.3][reuse.spec].
 
+[badge.plugin]: https://img.shields.io/jetbrains/plugin/v/37779.svg
 [claude-code]: https://code.claude.com/
 [docs.changelog]: CHANGELOG.md
 [docs.contributing]: CONTRIBUTING.md
 [docs.license]: LICENSE.txt
 [docs.maintaining]: MAINTAINING.md
+[marketplace.plugin]: https://plugins.jetbrains.com/plugin/37779-claudicator
 [reuse.spec]: https://reuse.software/spec-3.3/
 [screenshot]: docs/screenshot.png

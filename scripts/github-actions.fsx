@@ -208,15 +208,14 @@ let workflows = [
                     "name", "claudicator v${{ steps.version.outputs.version }}"
                 ]
             )
-            // TODO: Enable after the first version is manually uploaded to the Marketplace.
-            // step(
-            //     condition = whenVersionTag,
-            //     name = "Publish the plugin",
-            //     env = Map.ofList [
-            //         "PUBLISH_TOKEN", "${{ secrets.PUBLISH_TOKEN }}"
-            //     ],
-            //     run = "./gradlew publishPlugin"
-            // )
+            step(
+                condition = whenVersionTag,
+                name = "Publish the plugin",
+                env = Map.ofList [
+                    "PUBLISH_TOKEN", "${{ secrets.PUBLISH_TOKEN }}"
+                ],
+                run = "./gradlew publishPlugin"
+            )
         ]
     ]
 ]
