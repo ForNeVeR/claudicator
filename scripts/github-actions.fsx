@@ -36,6 +36,24 @@ let workflows = [
         yield! body
     ]
 
+    let setUpGradle = [
+        step(
+            name = "Cache downloaded JDK",
+            usesSpec = Auto "actions/cache",
+            options = Map.ofList [
+                "path", [
+                    "~/.local/share/gradle-jvm"
+                    "~/AppData/Local/gradle-jvm"
+                ] |> String.concat "\n"
+                "key", "${{ runner.os }}.jvm.${{ hashFiles('gradlew*') }}"
+            ]
+        )
+        step(
+            name = "Set up Gradle",
+            usesSpec = Auto "gradle/actions/setup-gradle"
+        )
+    ]
+
     workflow "main" [
         header licenseHeader
         name "Main"
@@ -47,21 +65,7 @@ let workflows = [
             ])
             runsOn "${{ matrix.image }}"
 
-            step(
-                name = "Cache downloaded JDK",
-                usesSpec = Auto "actions/cache",
-                options = Map.ofList [
-                    "path", [
-                        "~/.local/share/gradle-jvm"
-                        "~/AppData/Local/gradle-jvm"
-                    ] |> String.concat "\n"
-                    "key", "${{ runner.os }}.jvm.${{ hashFiles('gradlew*') }}"
-                ]
-            )
-            step(
-                name = "Set up Gradle",
-                usesSpec = Auto "gradle/actions/setup-gradle"
-            )
+            yield! setUpGradle
             step(
                 name = "Build plugin",
                 run = "./gradlew buildPlugin"
@@ -139,6 +143,80 @@ let workflows = [
                     "body-path", "${{ steps.update.outputs.pr-body-path }}"
                 ]
             )
+        ]
+    ]
+
+    workflow "release" [
+        header licenseHeader
+        name "Release"
+        yield! mainTriggers
+        onPushTags "v*"
+
+        sourceJob "release" [
+            jobPermission(PermissionKind.Contents, AccessKind.Write)
+            runsOn defaultLinux
+
+            step(
+                id = "version",
+                name = "Get version",
+                shell = "pwsh",
+                run = "\"version=$(scripts/Get-Version.ps1 -RefName $env:GITHUB_REF)\" >> $env:GITHUB_OUTPUT"
+            )
+
+            step(
+                name = "Read the changelog",
+                usesSpec = Auto "ForNeVeR/ChangelogAutomation.action",
+                options = Map.ofList [
+                    "input", "./CHANGELOG.md"
+                    "output", "./release-notes.md"
+                ]
+            )
+            step(
+                name = "Upload the changelog",
+                usesSpec = Auto "actions/upload-artifact",
+                options = Map.ofList [
+                    "name", "release-notes.md"
+                    "path", "./release-notes.md"
+                ]
+            )
+
+            yield! setUpGradle
+            step(
+                name = "Build the plugin",
+                run = "./gradlew buildPlugin"
+            )
+            step(
+                name = "Upload the plugin",
+                usesSpec = Auto "actions/upload-artifact",
+                options = Map.ofList [
+                    "archive", "false"
+                    "if-no-files-found", "error"
+                    "name", "claudicator-${{ steps.version.outputs.version }}.zip"
+                    "path", "build/distributions/claudicator-${{ steps.version.outputs.version }}.zip"
+                ]
+            )
+
+            let whenVersionTag = "startsWith(github.ref, 'refs/tags/v')"
+
+            step(
+                condition = whenVersionTag,
+                name = "Create a release",
+                usesSpec = Auto "softprops/action-gh-release",
+                options = Map.ofList [
+                    "body_path", "./release-notes.md"
+                    "files", "build/distributions/claudicator-${{ steps.version.outputs.version }}.zip"
+                    "name", "claudicator v${{ steps.version.outputs.version }}"
+                ]
+            )
+            // TODO: Enable after the first version is manually uploaded to the Marketplace.
+            // step(
+            //     condition = whenVersionTag,
+            //     name = "Publish the plugin",
+            //     env = Map.ofList [
+            //         "PUBLISH_TOKEN", "${{ secrets.PUBLISH_TOKEN }}"
+            //     ],
+            //     run = "./gradlew publishPlugin"
+            // )
         ]
     ]
 ]
