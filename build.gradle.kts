@@ -100,6 +100,9 @@ intellijPlatform {
             VerifyPluginTask.FailureLevel.OVERRIDE_ONLY_API_USAGES
         )
     }
+    publishing {
+        token = providers.environmentVariable("PUBLISH_TOKEN")
+    }
 }
 
 tasks {
